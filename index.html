@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudSIM |</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #050505;
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            height: 250vh; /* Scroll mesafesi */
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* --- DEV YAZI STİLLERİ --- */
+        .big-text {
+            font-weight: 900;
+            line-height: 1;
+            color: transparent; /* İçi boş */
+            -webkit-text-stroke: 2px rgba(255,255,255,0.15); /* Çizgi rengi daha silik yapıldı */
+            text-transform: uppercase;
+            white-space: nowrap;
+            letter-spacing: -0.05em;
+            position: absolute; /* Serbest konumlandırma için */
+            transition: all 0.5s ease;
+        }
+
+        /* --- TELEFON ÇERÇEVESİ --- */
+        .phone-frame {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 360px;
+            height: 700px;
+            border-radius: 45px;
+            box-shadow: 
+                0 0 0 6px #1a1a1a,
+                0 0 0 8px #333,
+                0 30px 80px rgba(0,0,0,0.9);
+            background: #000;
+            z-index: 10;
+            overflow: hidden;
+        }
+
+        .dynamic-island {
+            position: absolute;
+            top: 15px; left: 50%;
+            transform: translateX(-50%);
+            width: 90px; height: 26px;
+            background: #000;
+            border-radius: 20px;
+            z-index: 50;
+        }
+
+        /* --- KART YAPISI --- */
+        .screen-content { position: relative; width: 100%; height: 100%; }
+
+        .product-card {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px;
+            background: rgba(0,0,0,0.9); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+            opacity: 0; transform: translateY(60px) scale(0.95); pointer-events: none;
+        }
+
+        .product-card.active { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; z-index: 10; }
+        .product-card.prev { opacity: 0; transform: translateY(-60px) scale(0.95); z-index: 0; }
+        .product-card.next { opacity: 0; transform: translateY(60px) scale(0.95); z-index: 10; }
+
+        /* Kart İçi Öğeler */
+        .sim-visual {
+            width: 200px; aspect-ratio: 1.6/1; border-radius: 16px;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 30px; display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden;
+        }
+        .sim-visual::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: conic-gradient(transparent, transparent, var(--theme-color));
+            animation: spin 4s linear infinite; opacity: 0.6; z-index: -1;
+        }
+        .sim-visual::after { content: ''; position: absolute; inset: 2px; background: #0a0a0a; border-radius: 14px; z-index: -1; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .number-title { font-size: 2.2rem; font-weight: 800; text-align: center; margin-bottom: 10px; text-shadow: 0 0 15px var(--theme-color); }
+        .buy-btn { width: 100%; padding: 16px; border-radius: 14px; font-weight: bold; color: #000; background: var(--theme-color); border: none; cursor: pointer; box-shadow: 0 0 20px var(--theme-color); }
+
+    </style>
+</head>
+<body>
+
+    <div class="fixed top-0 left-0 w-full h-full -z-10 bg-[#050505] overflow-hidden">
+        
+        <div id="typoLayer" class="w-full h-[150%] relative">
+            
+            <h1 class="big-text text-[15vw] top-[5%] left-[-5%] -rotate-12 opacity-80">CLOUD</h1>
+            
+            <h1 class="big-text text-[12vw] top-[15%] right-[-10%] rotate-6 opacity-60">SIM</h1>
+            
+            <h1 class="big-text text-[18vw] top-[35%] left-[-15%] rotate-3 opacity-40">SECURE</h1>
+            
+            <h1 class="big-text text-[10vw] top-[45%] right-[5%] -rotate-6 opacity-70">TON</h1>
+            
+            <h1 class="big-text text-[14vw] top-[65%] left-[5%] rotate-12 opacity-50">ANONYMOUS</h1>
+            
+            <h1 class="big-text text-[16vw] top-[75%] right-[-5%] -rotate-3 opacity-30">FUTURE</h1>
+            
+            <h1 class="big-text text-[20vw] top-[90%] left-1/2 -translate-x-1/2 opacity-20">PROTOCOL</h1>
+
+        </div>
+        
+        <div class="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 pointer-events-none"></div>
+    </div>
+
+    <div class="fixed right-6 top-1/2 -translate-y-1/2 h-32 w-1 bg-white/10 rounded-full overflow-hidden z-20 hidden md:block">
+        <div id="progressBar" class="w-full bg-white transition-all duration-100" style="height: 0%"></div>
+    </div>
+
+    <div class="phone-frame">
+        <div class="dynamic-island"></div>
+        <div class="absolute top-0 left-0 w-full p-6 pt-12 flex justify-between items-center z-50">
+            <span class="font-bold text-lg tracking-tight">Cloud<span class="text-gray-500">SIM</span></span>
+            <div class="w-16 h-12 rounded-full bg-white/10 flex items-center justify-center text-sm font-bold cursor-pointer hover:bg-white/20 transition leading-none">
+    <a href="https://getgems.io/collection/EQDLguY-7_Scp6g71u5sTmZMreKN1OY1E5SloLu1cCQAuCWe">Mınt Now</a>
+</div>
+        </div>
+
+        <div class="screen-content">
+            <div class="product-card active" style="--theme-color: #fbbf24;">
+                <span class="text-xs font-bold text-[#fbbf24] tracking-widest mb-4 uppercase border border-[#fbbf24] px-2 py-1 rounded">Legendary</span>
+                <div class="sim-visual"><div class="text-4xl">👑</div></div>
+                <h2 class="number-title text-[#fbbf24]">+777 00 757 403</h2>
+                <div class="text-2xl font-bold mb-6">10.5 TON</div>
+                <button class="buy-btn"><a href="https://getgems.io/collection/EQDLguY-7_Scp6g71u5sTmZMreKN1OY1E5SloLu1cCQAuCWe/EQAuViVbw6LouQx_1VPL8F5P0-5RPUoOSrGfMJAYIL9sYugw">Buy Now</a></button>
+            </div>
+            <div class="product-card next" style="--theme-color: #22d3ee;">
+                <span class="text-xs font-bold text-[#22d3ee] tracking-widest mb-4 uppercase border border-[#22d3ee] px-2 py-1 rounded">Diamond</span>
+                <div class="sim-visual"><div class="text-4xl">💎</div></div>
+                <h2 class="number-title text-[#22d3ee]">+777 00 666 931</h2>
+                <div class="text-2xl font-bold mb-6">11 TON</div>
+                <button class="buy-btn"><a href="https://getgems.io/collection/EQDLguY-7_Scp6g71u5sTmZMreKN1OY1E5SloLu1cCQAuCWe/EQAJrsyf29N4aG7yMngjRLQ2XO6HKBlFWH-bqKxwXbIrl4fM">Buy Now</a></button>
+            </div>
+            <div class="product-card next" style="--theme-color: #c084fc;">
+                <span class="text-xs font-bold text-[#c084fc] tracking-widest mb-4 uppercase border border-[#c084fc] px-2 py-1 rounded">Epic</span>
+                <div class="sim-visual"><div class="text-4xl">⚡</div></div>
+                <h2 class="number-title text-[#c084fc]">+777 00 027 204</h2>
+                <div class="text-2xl font-bold mb-6">11.5 TON</div>
+                <button class="buy-btn"><a href="https://getgems.io/collection/EQDLguY-7_Scp6g71u5sTmZMreKN1OY1E5SloLu1cCQAuCWe/EQC2Juwd78W01qDh5wgaDPb8X28o3RstzQB3zD6POSWTGRJg">Buy Now</a></button>
+            </div>
+            <div class="product-card next" style="--theme-color: #f87171;">
+                <span class="text-xs font-bold text-[#f87171] tracking-widest mb-4 uppercase border border-[#f87171] px-2 py-1 rounded">Genesis</span>
+                <div class="sim-visual"><div class="text-4xl">🔥</div></div>
+                <h2 class="number-title text-[#f87171]">+777 00 391 062</h2>
+                <div class="text-2xl font-bold mb-6">12 TON</div>
+                <button class="buy-btn"><a href="https://getgems.io/collection/EQDLguY-7_Scp6g71u5sTmZMreKN1OY1E5SloLu1cCQAuCWe/EQCx0lyllhgAMiIw6KsqFG9S5uBzu60qUL4Wa6CtiN-kgXoO">Buy Now</a></button>
+            </div>
+             <div class="product-card next" style="--theme-color: #4ade80;">
+                <span class="text-xs font-bold text-[#4ade80] tracking-widest mb-4 uppercase border border-[#4ade80] px-2 py-1 rounded">Binary</span>
+                <div class="sim-visual"><div class="text-4xl">🟢</div></div>
+                <h2 class="number-title text-[#4ade80]">+777 00 852 885</h2>
+                <div class="text-2xl font-bold mb-6">12.5 TON</div>
+                <button class="buy-btn"><a href="https://getgems.io/collection/EQDLguY-7_Scp6g71u5sTmZMreKN1OY1E5SloLu1cCQAuCWe/EQBzcjvjlR2xMnz6VkGVKeoHvdqDyCFOKGlR3Tp1zvd8WSj_">Buy Now</a></button>
+            </div>
+            <div class="product-card next" style="--theme-color: #e2e8f0;">
+    <span class="text-xs font-bold text-[#e2e8f0] tracking-widest mb-4 uppercase border border-[#e2e8f0] px-2 py-1 rounded">Mirror</span>
+    <div class="sim-visual">
+        <div class="text-4xl">✨</div>
+    </div>
+    <h2 class="number-title text-[#e2e8f0]">+777 00 301 068</h2>
+    <div class="text-2xl font-bold mb-6">13 TON</div>
+    <button class="buy-btn"><a href="https://getgems.io/collection/EQDLguY-7_Scp6g71u5sTmZMreKN1OY1E5SloLu1cCQAuCWe/EQAkgw23-U_TQGJiRSvMZeeJ5Gmy4w9ByRWbQXB_9y-vPvN5">Buy Now</a></button>
+</div>
+
+<div class="product-card next" style="--theme-color: #f97316;">
+    <span class="text-xs font-bold text-[#f97316] tracking-widest mb-4 uppercase border border-[#f97316] px-2 py-1 rounded">Ladder</span>
+    <div class="sim-visual">
+        <div class="text-4xl">📶</div>
+    </div>
+    <h2 class="number-title text-[#f97316]">+777 00 854 646</h2>
+    <div class="text-2xl font-bold mb-6">13.5 TON</div>
+    <button class="buy-btn"><a href="https://getgems.io/collection/EQDLguY-7_Scp6g71u5sTmZMreKN1OY1E5SloLu1cCQAuCWe/EQB8LkeNLZsf6iV0fIeIq2_lhiqx1kwBoyAkl_fUHQSo7X4u">Buy Now</a></button>
+</div>
+        </div>
+        
+        <div class="absolute bottom-6 w-full text-center text-[10px] text-gray-600 font-mono">
+            SCROLL TO DISCOVER 
+        </div>
+    </div>
+
+    <script>
+        const cards = document.querySelectorAll('.product-card');
+        const progressBar = document.getElementById('progressBar');
+        const typoLayer = document.getElementById('typoLayer');
+        const totalCards = cards.length;
+        
+        window.addEventListener('scroll', () => {
+            // 1. Arka Planı Kaydır (Parallax)
+            if(typoLayer) {
+                // Yazılar biraz daha hızlı hareket etsin diye çarpanı artırdım (0.2 -> 0.4)
+                typoLayer.style.transform = `translateY(-${window.scrollY * 0.6}px)`;
+            }
+
+            // 2. Kart Değişimi
+            const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollProgress = window.scrollY / scrollableHeight;
+            
+            if(progressBar) progressBar.style.height = `${scrollProgress * 100}%`;
+
+            let activeIndex = Math.floor(scrollProgress * totalCards);
+            if (activeIndex < 0) activeIndex = 0;
+            if (activeIndex >= totalCards) activeIndex = totalCards - 1;
+
+            cards.forEach((card, index) => {
+                card.classList.remove('active', 'prev', 'next');
+                if (index === activeIndex) {
+                    card.classList.add('active');
+                } else if (index < activeIndex) {
+                    card.classList.add('prev');
+                } else {
+                    card.classList.add('next');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
